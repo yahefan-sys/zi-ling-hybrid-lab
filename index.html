@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>字灵杂交场 · 汉字小怪兽培育所</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#243025;--paper:#fff8e7;--green:#3f7d4e;--lime:#b8d977;--gold:#e9a13b;--red:#d95d43}
+body{margin:0;font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:var(--ink);background:radial-gradient(circle at 15% 10%,#fff3b0 0,transparent 32%),linear-gradient(160deg,#f7eec9,#dff0c2 55%,#bfe3c0)}
+header{max-width:1180px;margin:0 auto;padding:22px 16px 6px;display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:34px;letter-spacing:.06em} .sub{opacity:.75;margin-top:6px}
+.badge{background:#243025;color:#fff;padding:8px 14px;border-radius:999px;font-weight:700}
+main{max-width:1180px;margin:0 auto;padding:12px 16px 28px;display:grid;grid-template-columns:300px 1fr 300px;gap:14px}
+.card{background:rgba(255,248,231,.92);border:2px solid #24302522;border-radius:20px;padding:14px;box-shadow:0 10px 24px #31512b18}
+h2{margin:2px 0 12px;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.parent{border:2px solid transparent;background:#fff;border-radius:14px;padding:8px 2px;cursor:pointer;text-align:center;transition:.15s}
+.parent:hover{transform:translateY(-2px)} .parent.selA{border-color:var(--red);background:#fff0e8}.parent.selB{border-color:#3973c6;background:#eaf2ff}
+.parent .ch{font-family:"STKaiti","KaiTi",serif;font-size:30px;line-height:1;font-weight:700}.parent .nm{font-size:12px;margin-top:4px;opacity:.8}
+.lab{text-align:center} .tubes{display:flex;justify-content:center;align-items:center;gap:14px;margin:8px 0}
+.tube{width:128px;min-height:128px;background:#fff;border-radius:18px;border:2px dashed #9db894;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px}
+.tube .ch{font-family:"STKaiti","KaiTi",serif;font-size:58px;line-height:1}.tube .nm{font-weight:700;margin-top:6px}.x{font-size:28px;font-weight:900}
+button{cursor:pointer;border:0;border-radius:999px;padding:12px 20px;font-weight:800;font-size:16px}
+#mix{background:var(--green);color:#fff;width:100%;margin-top:8px} #mix:active{transform:scale(.98)}
+.row{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:10px}
+.small{background:#fff;border:2px solid #24302522;color:var(--ink);font-size:14px;padding:9px 14px}
+#result{margin-top:16px;display:none;background:#fff;border-radius:18px;padding:16px}
+#sprite{width:170px;height:170px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+#sprite .big{font-family:"STKaiti","KaiTi",serif;font-size:96px;font-weight:900;color:#fff;text-shadow:0 3px 0 #0002}
+#sprite .mini{position:absolute;right:22px;bottom:20px;font-family:"STKaiti","KaiTi",serif;font-size:42px;font-weight:900;color:#fff;opacity:.92;text-shadow:0 2px 0 #0002}
+#babyName{font-size:24px;font-weight:900;margin-top:10px} #babyType{color:var(--red);font-weight:800;margin:4px 0}
+#story{line-height:1.7;text-align:left;background:var(--paper);border-radius:12px;padding:10px 12px}
+.kv{font-size:14px;line-height:1.9;text-align:left}.kv b{display:inline-block;min-width:52px}
+#archive{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.baby{background:#fff;border-radius:12px;padding:8px;text-align:center;cursor:pointer}.baby .ch{font-family:"STKaiti","KaiTi",serif;font-size:30px;font-weight:900}.baby .nm{font-size:12px;font-weight:700}
+.empty{opacity:.55;font-size:14px;line-height:1.7}
+.pop{animation:pop .45s ease}@keyframes pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@media(max-width:950px){main{grid-template-columns:1fr} .grid{grid-template-columns:repeat(8,1fr)}}
+@media(max-width:560px){.grid{grid-template-columns:repeat(4,1fr)} h1{font-size:27px}}
+</style>
+</head>
+<body>
+<header><div><h1>字灵杂交场</h1><div class="sub">选两个汉字字灵，生一只独一无二的汉字小怪兽 · 收集它，讲它的故事</div></div><div class="badge" id="count">已培育 0 只</div></header>
+<main>
+<section class="card"><h2>亲本字灵库 · 点两下选 A / B</h2><div class="grid" id="parents"></div><p class="empty">玩法：先点一个当爸爸，再点一个当妈妈。同一个点两次 = 纯血。</p></section>
+<section class="card lab"><h2>实验区</h2><div class="tubes"><div class="tube" id="tubeA"><div class="ch">？</div><div class="nm">亲本 A</div></div><div class="x">×</div><div class="tube" id="tubeB"><div class="ch">？</div><div class="nm">亲本 B</div></div></div>
+<label><input type="checkbox" id="mutation"> 开启变异（更容易出稀有怪）</label>
+<button id="mix">✦ 启动字灵融合</button>
+<div id="result"><div id="sprite"><span class="big"></span><span class="mini"></span></div><div id="babyName"></div><div id="babyType"></div><p id="story"></p><div class="row"><button class="small" id="save">保存到图鉴</button><button class="small" id="again">再来一只</button></div></div>
+</section>
+<section class="card"><h2>遗传报告</h2><div class="kv" id="report"><span class="empty">选好两个亲本，这里会实时显示它可能继承谁的身体、器官和本领。</span></div><h2 style="margin-top:18px">我的图鉴</h2><div id="archive"></div><p class="empty" id="archEmpty">还没有收藏。培育后点“保存到图鉴”。</p></section>
+</main>
+<script>
+const species=[
+{id:'ri',ch:'日',name:'曜曜',body:'圆滚滚的太阳身',organ:'光芒触角',special:'让阴天变晴',hue:28},
+{id:'yue',ch:'月',name:'望望',body:'弯月形身子',organ:'银色弯角',special:'哄人睡觉',hue:222},
+{id:'shan',ch:'山',name:'岿岿',body:'三峰石头身',organ:'山顶小旗',special:'站着不动如山',hue:96},
+{id:'shui',ch:'水',name:'淼淼',body:'水滴形身子',organ:'三条小尾巴',special:'哪里干旱去哪里',hue:199},
+{id:'huo',ch:'火',name:'炎炎',body:'火苗形身子',organ:'火星耳朵',special:'冬天给大家取暖',hue:8},
+{id:'mu',ch:'木',name:'森森',body:'小树干身子',organ:'树叶呆毛',special:'头上能长果子',hue:126},
+{id:'hua',ch:'花',name:'蕊蕊',body:'花苞形身子',organ:'花瓣围巾',special:'走过的地方开花',hue:326},
+{id:'yun',ch:'云',name:'朵朵',body:'棉花糖身子',organ:'软乎乎的角',special:'能托着人飘一会儿',hue:205},
+{id:'yu',ch:'雨',name:'点点',body:'雨帘形身子',organ:'水珠刘海',special:'自带小阵雨',hue:210},
+{id:'niao',ch:'鸟',name:'啾啾',body:'圆鸟身子',organ:'彩色尾羽',special:'唱歌能叫醒春天',hue:174},
+{id:'yu2',ch:'鱼',name:'泡泡',body:'胖鱼身子',organ:'透明鱼鳍',special:'吐的泡泡能装梦',hue:188},
+{id:'ma',ch:'马',name:'骁骁',body:'四足骏马身',organ:'飘逸鬃毛',special:'跑起来带风',hue:36},
+{id:'long',ch:'龙',name:'吟吟',body:'长条神龙身',organ:'珊瑚龙角',special:'能呼唤一场好雨',hue:150},
+{id:'xing',ch:'星',name:'闪闪',body:'五角星身子',organ:'发光小尖尖',special:'黑夜里指路',hue:48},
+{id:'xin',ch:'心',name:'暖暖',body:'爱心形身子',organ:'心跳小鼓',special:'能听懂没说出口的话',hue:348},
+{id:'shu',ch:'书',name:'卷卷',body:'书本形身子',organ:'书签尾巴',special:'肚子里装着故事',hue:262},
+];
+let A=null,B=null,current=null;
+const $=id=>document.getElementById(id);
+const pick=s=>species.find(x=>x.id===s);
+function renderParents(){
+ $('parents').innerHTML=species.map(s=>`<div class="parent ${A===s.id?'selA':''} ${B===s.id?'selB':''}" data-id="${s.id}"><div class="ch" style="color:hsl(${s.hue} 65% 42%)">${s.ch}</div><div class="nm">${s.name}</div></div>`).join('');
+ document.querySelectorAll('.parent').forEach(el=>el.onclick=()=>{const id=el.dataset.id; if(!A||(A&&B)) {A=id;B=null;} else if(A!==id||true){B=id;} renderParents();renderTube();renderReport();});
+}
+function tube(el,s,label){el.innerHTML=s?`<div class="ch" style="color:hsl(${s.hue} 65% 42%)">${s.ch}</div><div class="nm">${s.name} · ${s.ch}</div>`:`<div class="ch">？</div><div class="nm">${label}</div>`}
+function renderTube(){tube($('tubeA'),A?pick(A):null,'亲本 A');tube($('tubeB'),B?pick(B):null,'亲本 B')}
+function avgHue(a,b){let d=Math.abs(a-b);return d>180?(a+b+360)/2%360:(a+b)/2}
+function renderReport(){
+ if(!A||!B){$('report').innerHTML='<span class="empty">选好两个亲本，这里会实时显示它可能继承谁的身体、器官和本领。</span>';return}
+ const a=pick(A),b=pick(B);
+ $('report').innerHTML=`<b>身体</b> ${a.body} × ${b.body}<br><b>器官</b> ${a.organ} × ${b.organ}<br><b>本领</b> ${a.special} × ${b.special}<br><b>颜色</b> 两种颜色调和，${a.id===b.id?'同源显性，颜色更纯':'随机遗传，每只都不一样'}`;
+}
+const tales=['最喜欢趴在书页上晒太阳，晒着晒着就把故事晒进了肚子里。','脾气很好，就是饿的时候会把自己的影子当点心。','每天的任务是在人间巡逻，看看谁需要一点好运气。','睡觉时会发出很轻的呼噜声，像翻书，也像下雨。','它把收集来的月光分给怕黑的小朋友，一点都不小气。'];
+function makeBaby(){
+ if(!A||!B){alert('先选两个亲本字灵哦');return}
+ const a=pick(A),b=pick(B),mut=$('mutation').checked;
+ const from=()=>Math.random()<.5?a:b;
+ const body=from(),organ=from(),special=from();
+ let hue=Math.round(avgHue(a.hue,b.hue)); if(mut)hue=(hue+Math.round(Math.random()*70-35)+360)%360;
+ const mutated=mut&&Math.random()<.45;
+ const name=(a.id===b.id)?a.name[0]+a.name:a.name[0]+b.name[0]+'宝';
+ const type=a.id===b.id?`纯血字灵 · ${a.ch}系`:`${a.ch} × ${b.ch} 杂交体`+(mutated?' · 变异体':'');
+ current={name,type,chA:a.ch,chB:b.ch,hue,body:body.body,organ:organ.organ,special:special.special,mutated,time:Date.now(),
+ story:`它继承了${body.name}的${body.body}，长着${organ.name}的${organ.organ}，本领是${special.special}。${tales[Math.floor(Math.random()*tales.length)]}${mutated?' 这次变异让它多了一圈神秘的光晕，图鉴说这很稀有。':''}`};
+ $('result').style.display='block'; $('result').classList.remove('pop'); void $('result').offsetWidth; $('result').classList.add('pop');
+ const sp=$('sprite'); sp.style.background=`linear-gradient(145deg,hsl(${hue} 75% 62%),hsl(${(hue+50)%360} 70% 45%))`;
+ sp.querySelector('.big').textContent=a.ch; sp.querySelector('.mini').textContent=b.ch;
+ $('babyName').textContent=name; $('babyType').textContent=type; $('story').textContent=current.story;
+}
+function load(){try{return JSON.parse(localStorage.getItem('ziLingBookV1')||'[]')}catch(e){return[]}}
+function store(v){try{localStorage.setItem('ziLingBookV1',JSON.stringify(v.slice(0,60)))}catch(e){}}
+function renderArchive(){const v=load();$('count').textContent='已培育 '+v.length+' 只';$('archEmpty').style.display=v.length?'none':'block';
+ $('archive').innerHTML=v.map((x,i)=>`<div class="baby" data-i="${i}"><div class="ch" style="color:hsl(${x.hue} 65% 42%)">${x.chA}${x.chB}</div><div class="nm">${x.name}</div></div>`).join('');
+ document.querySelectorAll('.baby').forEach(el=>el.onclick=()=>{const x=v[+el.dataset.i]; if(!x)return; current=x; $('result').style.display='block'; const sp=$('sprite'); sp.style.background=`linear-gradient(145deg,hsl(${x.hue} 75% 62%),hsl(${(x.hue+50)%360} 70% 45%))`; sp.querySelector('.big').textContent=x.chA; sp.querySelector('.mini').textContent=x.chB; $('babyName').textContent=x.name;$('babyType').textContent=x.type;$('story').textContent=x.story;});}
+$('mix').onclick=makeBaby; $('again').onclick=makeBaby;
+$('save').onclick=()=>{if(!current)return; const v=load(); v.unshift(current); store(v); renderArchive();};
+renderParents();renderTube();renderArchive();
+</script>
+</body></html>
